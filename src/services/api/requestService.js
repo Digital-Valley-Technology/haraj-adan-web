@@ -45,7 +45,12 @@ export default {
         error?.response?.data &&
         error?.response?.data?.message
       ) {
-        throw new Error(error?.response?.data?.message);
+        const err = new Error(error?.response?.data?.message);
+        // Rate-limited responses (e.g. the OTP send limit, HTTP 429) tell us
+        // how many seconds to wait — keep it for the caller.
+        err.status = error.response.status;
+        err.retryAfter = error.response.data.retryAfter;
+        throw err;
       } else {
         throw new Error("An error occurred while creating the state.");
       }

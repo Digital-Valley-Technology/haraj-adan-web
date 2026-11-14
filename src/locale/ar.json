@@ -206,6 +206,7 @@
     "verify": "تحقق",
     "invalid_length": "يجب أن يتكون رمز التحقق من 6 أرقام",
     "resend_in": "يمكنك إعادة الإرسال خلال {seconds} ثانية",
+    "resend_in_time": "يمكنك طلب رمز جديد بعد {time}",
     "verifying": "جارٍ التحقق...",
     "verified": "تم التحقق بنجاح",
     "sent_successfully": "تم إرسال رمز التحقق بنجاح",

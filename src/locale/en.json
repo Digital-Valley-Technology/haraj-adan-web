@@ -210,6 +210,7 @@
     "send_failed": "Failed to send OTP",
     "invalid": "Invalid or expired OTP",
     "resend_in": "You can resend in {seconds}s",
+    "resend_in_time": "You can request a new code in {time}",
     "invalid_length": "OTP must be exactly 6 digits",
     "identifier_missing": "No identifier found. Please login again.",
     "required": "OTP is required",

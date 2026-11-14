@@ -215,6 +215,18 @@ let intervalId = null;
 
 const canResend = computed(() => countdown.value <= 0);
 
+// Long waits (OTP send limit: up to an hour or until tomorrow) read better
+// as a clock, e.g. "49:59" or "6:33:36", than as thousands of seconds.
+const LONG_WAIT_SECONDS = 120;
+const countdownClock = computed(() => {
+  const total = Math.max(0, countdown.value);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (n) => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+});
+
 function startTimer(seconds = DEFAULT_COOLDOWN) {
   stopTimer();
   countdown.value = seconds;
@@ -260,12 +272,17 @@ const resendCode = async () => {
   } catch (err) {
     const backendMsg = err?.response?.message || err?.message || "";
 
-    // Check if backend sends cooldown time
-    const match = backendMsg.match(/(\d+)\s*s?/);
-    if (match) {
-      const seconds = parseInt(match[1], 10);
-      if (!isNaN(seconds) && seconds > 0) {
-        startTimer(seconds);
+    if (Number(err?.retryAfter) > 0) {
+      // OTP send limit reached: the API tells us exactly how long to wait.
+      startTimer(Math.ceil(Number(err.retryAfter)));
+    } else {
+      // Short resend cooldown: the seconds are only in the message text.
+      const match = backendMsg.match(/(\d+)\s*s?/);
+      if (match) {
+        const seconds = parseInt(match[1], 10);
+        if (!isNaN(seconds) && seconds > 0) {
+          startTimer(seconds);
+        }
       }
     }
 
@@ -393,6 +410,9 @@ onUnmounted(() => {
           >
             {{ t("otp.resend") }}
           </button>
+          <p v-else-if="countdown > LONG_WAIT_SECONDS" class="mt-2 text-gray-500 font-medium">
+            {{ t("otp.resend_in_time", { time: countdownClock }) }}
+          </p>
           <p v-else class="mt-2 text-gray-500 font-medium">
             {{ t("otp.resend_in", { seconds: countdown }) }}
           </p>
