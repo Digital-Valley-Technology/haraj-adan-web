@@ -10,7 +10,7 @@
             class="bg-[#F5F6F7] flex items-center justify-center w-8 h-8 rounded-full"
           >
             <img
-              :src="`${MEDIA_URL}${category?.image}`"
+              :src="`${MEDIA_URL}/${category?.image}`"
               class="w-6 h-6 object-contain"
               loading="lazy"
               alt="category image"

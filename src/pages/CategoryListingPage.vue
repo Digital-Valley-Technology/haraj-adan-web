@@ -22,7 +22,7 @@
             </div>
             <img
               v-if="category?.image"
-              :src="MEDIA_URL + category?.image"
+              :src="`${MEDIA_URL}/${category?.image}`"
               alt="Category image"
               class="w-full h-[180px] md:h-[250px] lg:h-[300px] object-cover"
             />
