@@ -35,6 +35,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { MEDIA_URL } from "../services/axios";
+import { isAdFeatured } from "../utils/featured";
 
 const { locale } = useI18n();
 
@@ -88,6 +89,6 @@ const goToAdDetails = (adId) => {
  * Check if the ad is featured.
  */
 const isFeatured = computed(() =>
-  props.item?.ad_featured_history?.some((f) => f.status === true)
+  isAdFeatured(props.item)
 );
 </script>

@@ -1,6 +1,7 @@
 <script setup>
 import { useI18n } from "vue-i18n";
 import { MEDIA_URL } from "../../services/axios";
+import { isAdFeatured } from "../../utils/featured";
 import { useRouter } from "vue-router";
 import { computed } from "vue";
 
@@ -68,7 +69,7 @@ const getAdImageUrl = (item) => {
 };
 
 const isFeatured = () => {
-  return props?.item?.ad_featured_history?.some((f) => f.status === true);
+  return isAdFeatured(props?.item);
 };
 
 const goToAdDetails = (adId) => {

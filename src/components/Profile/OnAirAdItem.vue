@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { MEDIA_URL } from "../../services/axios";
+import { getActiveFeaturedRecord, isAdFeatured } from "../../utils/featured";
 import { useRouter } from "vue-router";
 import DeleteDialog from "../DeleteDialog.vue";
 import { ref } from "vue";
@@ -78,7 +79,7 @@ const handleDelete = async () => {
 };
 
 const isFeatured = computed(() =>
-  props.item?.ad_featured_history?.some((f) => f.status === true)
+  isAdFeatured(props.item)
 );
 
 const canRequestRefund = computed(() => {
@@ -88,9 +89,7 @@ const canRequestRefund = computed(() => {
   }
 
   // Fallback to client-side calculation (3 hours rule)
-  const featuredItem = props?.item?.ad_featured_history?.find(
-    (h) => h?.status === true
-  );
+  const featuredItem = getActiveFeaturedRecord(props?.item);
 
   if (!featuredItem?.created) return false;
 

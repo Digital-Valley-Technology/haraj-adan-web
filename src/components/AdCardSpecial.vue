@@ -3,6 +3,7 @@ import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { MEDIA_URL } from "../services/axios";
+import { isAdFeatured } from "../utils/featured";
 
 const { t, locale } = useI18n();
 const router = useRouter();
@@ -57,7 +58,7 @@ const mainImage = (img) => {
 
 // Check if ad is featured
 const isFeatured = (item) => {
-  return item?.ad_featured_history?.some((f) => f.status === true);
+  return isAdFeatured(item);
 };
 
 // Core Logic: Toggle Favorite (managing objects in localStorage)
