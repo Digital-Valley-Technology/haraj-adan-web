@@ -108,47 +108,6 @@
               </div>
             </div>
 
-            <!-- Payment System -->
-            <div class="mb-3">
-              <label class="block mb-1 text-sm font-medium">
-                {{ $t("postAdd.paymentSystem") }}
-              </label>
-              <div class="flex flex-wrap gap-2">
-                <label
-                  v-for="option in paymentOptions"
-                  :key="option.value"
-                  class="cursor-pointer border rounded-md px-4 py-2 text-sm flex items-center justify-center"
-                  :class="[
-                    paySystem === option.value
-                      ? 'bg-[#146AAB] text-white border-[#146AAB]'
-                      : 'bg-white text-gray-600 border-gray-300',
-                  ]"
-                >
-                  <input
-                    type="radio"
-                    :value="option.value"
-                    v-model="paySystem"
-                    class="hidden"
-                  />
-                  {{ isArabic ? option.labelAr : option.labelEn }}
-                </label>
-              </div>
-
-              <!-- Installment Years (shown when parts/installment selected) -->
-              <div v-if="paySystem === 'parts'" class="mt-3">
-                <label class="block mb-1 text-sm font-medium">
-                  {{ $t("postAdd.installmentYears") }}
-                </label>
-                <input
-                  v-model.number="installmentYears"
-                  type="number"
-                  min="1"
-                  max="30"
-                  class="w-full border border-gray-300 rounded-md p-2 text-sm"
-                />
-              </div>
-            </div>
-
             <!-- Governorate -->
             <div>
               <label class="block mb-1 text-sm font-medium">
@@ -340,147 +299,6 @@
               </div>
             </div>
 
-            <!-- Real Estate Specs Section -->
-            <div v-if="isRealEstateCategory" class="border-t pt-4 mt-4">
-              <h4 class="text-md font-semibold mb-4">
-                {{ $t("postAdd.realEstateSpecs") }}
-              </h4>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Rooms -->
-                <div>
-                  <label class="block mb-1 text-sm font-medium">
-                    {{ $t("postAdd.rooms") }}
-                  </label>
-                  <input
-                    v-model.number="realEstateSpecs.rooms"
-                    type="number"
-                    min="0"
-                    class="w-full border border-gray-300 rounded-md p-2 text-sm"
-                  />
-                </div>
-
-                <!-- Bathrooms -->
-                <div>
-                  <label class="block mb-1 text-sm font-medium">
-                    {{ $t("postAdd.bathrooms") }}
-                  </label>
-                  <input
-                    v-model.number="realEstateSpecs.bathrooms"
-                    type="number"
-                    min="0"
-                    class="w-full border border-gray-300 rounded-md p-2 text-sm"
-                  />
-                </div>
-
-                <!-- Floors -->
-                <div>
-                  <label class="block mb-1 text-sm font-medium">
-                    {{ $t("postAdd.floors") }}
-                  </label>
-                  <input
-                    v-model.number="realEstateSpecs.floors"
-                    type="number"
-                    min="0"
-                    class="w-full border border-gray-300 rounded-md p-2 text-sm"
-                  />
-                </div>
-
-                <!-- Area -->
-                <div>
-                  <label class="block mb-1 text-sm font-medium">
-                    {{ $t("postAdd.area") }}
-                  </label>
-                  <input
-                    v-model.number="realEstateSpecs.area"
-                    type="number"
-                    min="0"
-                    class="w-full border border-gray-300 rounded-md p-2 text-sm"
-                  />
-                </div>
-
-                <!-- Furnishing -->
-                <div>
-                  <label class="block mb-1 text-sm font-medium">
-                    {{ $t("postAdd.furnishing") }}
-                  </label>
-                  <select
-                    v-model="realEstateSpecs.furnishing"
-                    class="w-full border border-gray-300 rounded-md p-2 text-sm"
-                  >
-                    <option value="">{{ $t("postAdd.selectOption") }}</option>
-                    <option value="furnished">{{ $t("postAdd.furnished") }}</option>
-                    <option value="unfurnished">{{ $t("postAdd.unfurnished") }}</option>
-                    <option value="semi-furnished">{{ $t("postAdd.semiFurnished") }}</option>
-                  </select>
-                </div>
-
-                <!-- Finishing -->
-                <div>
-                  <label class="block mb-1 text-sm font-medium">
-                    {{ $t("postAdd.finishing") }}
-                  </label>
-                  <select
-                    v-model="realEstateSpecs.finishing"
-                    class="w-full border border-gray-300 rounded-md p-2 text-sm"
-                  >
-                    <option value="">{{ $t("postAdd.selectOption") }}</option>
-                    <option value="finished">{{ $t("postAdd.finished") }}</option>
-                    <option value="semi-finished">{{ $t("postAdd.semiFinished") }}</option>
-                    <option value="unfinished">{{ $t("postAdd.unfinished") }}</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- Building Age -->
-              <div class="mt-4">
-                <label class="block mb-1 text-sm font-medium">
-                  {{ $t("postAdd.buildingAge") }}
-                </label>
-                <div class="flex flex-wrap gap-2">
-                  <label
-                    v-for="option in buildingAgeOptions"
-                    :key="option.value"
-                    class="cursor-pointer border rounded-md px-4 py-2 text-sm flex items-center justify-center"
-                    :class="[
-                      realEstateSpecs.buildingAge === option.value
-                        ? 'bg-[#146AAB] text-white border-[#146AAB]'
-                        : 'bg-white text-gray-600 border-gray-300',
-                    ]"
-                  >
-                    <input
-                      type="radio"
-                      :value="option.value"
-                      v-model="realEstateSpecs.buildingAge"
-                      class="hidden"
-                    />
-                    {{ isArabic ? option.labelAr : option.labelEn }}
-                  </label>
-                </div>
-              </div>
-
-              <!-- Nearby Places -->
-              <div class="mt-4">
-                <label class="block mb-1 text-sm font-medium">
-                  {{ $t("postAdd.nearbyPlaces") }}
-                </label>
-                <div class="flex flex-wrap gap-3">
-                  <label
-                    v-for="place in nearbyPlacesOptions"
-                    :key="place.value"
-                    class="flex items-center gap-2 text-sm cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      :value="place.value"
-                      v-model="realEstateSpecs.nearbyPlaces"
-                      class="rounded"
-                    />
-                    {{ isArabic ? place.labelAr : place.labelEn }}
-                  </label>
-                </div>
-              </div>
-            </div>
           </div>
 
           <!-- FEATURED AD SECTION (only for create mode) -->
@@ -884,59 +702,6 @@ const closeDropdowns = (e) => {
   }
 };
 
-// Payment System
-const paySystem = ref('cash');
-const installmentYears = ref(null);
-
-const paymentOptions = [
-  { value: 'cash', labelEn: 'Cash', labelAr: 'نقدي' },
-  { value: 'parts', labelEn: 'Installment', labelAr: 'تقسيط' }
-];
-
-// Real Estate Specs
-const realEstateSpecs = ref({
-  rooms: null,
-  bathrooms: null,
-  floors: null,
-  area: null,
-  furnishing: '',
-  finishing: '',
-  buildingAge: '',
-  nearbyPlaces: []
-});
-
-const buildingAgeOptions = [
-  { value: 'under-5', labelEn: 'Under 5 years', labelAr: 'أقل من 5 سنوات' },
-  { value: '5-15', labelEn: '5-15 years', labelAr: '5-15 سنة' },
-  { value: 'over-15', labelEn: 'Over 15 years', labelAr: 'أكثر من 15 سنة' }
-];
-
-const nearbyPlacesOptions = [
-  { value: 'airport', labelEn: 'Airport', labelAr: 'مطار' },
-  { value: 'beach', labelEn: 'Beach', labelAr: 'شاطئ' },
-  { value: 'downtown', labelEn: 'Downtown', labelAr: 'وسط المدينة' },
-  { value: 'hospital', labelEn: 'Hospital', labelAr: 'مستشفى' },
-  { value: 'school', labelEn: 'School', labelAr: 'مدرسة' },
-  { value: 'mall', labelEn: 'Mall', labelAr: 'مول' },
-  { value: 'mosque', labelEn: 'Mosque', labelAr: 'مسجد' },
-  { value: 'park', labelEn: 'Park', labelAr: 'حديقة' }
-];
-
-// Detect if category is real estate
-const isRealEstateCategory = computed(() => {
-  const keywords = ['real estate', 'عقارات', 'houses', 'apartments', 'villas', 'lands', 'شقق', 'فلل', 'أراضي', 'بيوت', 'منازل'];
-  const name = categoryData.value?.name?.toLowerCase() || '';
-  const nameEn = categoryData.value?.name_en?.toLowerCase() || '';
-  const parentName = categoryData.value?.parent?.name?.toLowerCase() || '';
-  const parentNameEn = categoryData.value?.parent?.name_en?.toLowerCase() || '';
-  return keywords.some(k =>
-    name.includes(k) ||
-    nameEn.includes(k) ||
-    parentName.includes(k) ||
-    parentNameEn.includes(k)
-  );
-});
-
 const wallet = computed(() => {
   return authStore.user?.user_wallet?.[0] ?? { balance: 0 };
 });
@@ -1086,14 +851,6 @@ const loadAdForEdit = async () => {
     // Populate existing images
     existingImages.value = ad.ads_images || [];
 
-    // Populate payment system if available
-    if (ad.pay_system) {
-      paySystem.value = ad.pay_system;
-    }
-    if (ad.installment_years) {
-      installmentYears.value = ad.installment_years;
-    }
-
     // Populate dynamic attributes
     const adAttributes = ad.ad_attributes || [];
     adAttributes.forEach((attr) => {
@@ -1114,19 +871,6 @@ const loadAdForEdit = async () => {
       }
     });
 
-    // Populate real estate specs if available
-    if (ad.real_estate_specs) {
-      realEstateSpecs.value = {
-        rooms: ad.real_estate_specs.rooms || null,
-        bathrooms: ad.real_estate_specs.bathrooms || null,
-        floors: ad.real_estate_specs.floors || null,
-        area: ad.real_estate_specs.area || null,
-        furnishing: ad.real_estate_specs.furnishing || '',
-        finishing: ad.real_estate_specs.finishing || '',
-        buildingAge: ad.real_estate_specs.building_age || '',
-        nearbyPlaces: ad.real_estate_specs.nearby_places || []
-      };
-    }
   } catch (err) {
     console.error("Error loading ad for edit:", err);
     showError(t("postAdd.errorMessage"));
@@ -1176,12 +920,6 @@ const validateStepOne = () => {
     return;
   }
 
-  // Validate installment years if installment is selected
-  if (paySystem.value === 'parts' && (!installmentYears.value || installmentYears.value < 1)) {
-    showWarning(t("validation.all_fields_required"));
-    return;
-  }
-
   // Dynamic fields
   for (const attr of dynamicAttributes.value) {
     if (attr.is_required && !form.value[`attr_${attr.id}`]) {
@@ -1225,87 +963,6 @@ const toggleRemoveImage = (id) => {
   } else {
     removedImageIds.value.splice(idx, 1);
   }
-};
-
-// Map real estate specs to category attributes
-const mapRealEstateSpecsToAttributes = () => {
-  const mappings = [];
-  const specs = realEstateSpecs.value;
-
-  // Find matching attributes by name
-  const findAttrByName = (keywords) => {
-    return dynamicAttributes.value.find(attr => {
-      const name = (attr.name || '').toLowerCase();
-      const nameEn = (attr.name_en || '').toLowerCase();
-      return keywords.some(k => name.includes(k) || nameEn.includes(k));
-    });
-  };
-
-  // Map rooms
-  if (specs.rooms) {
-    const attr = findAttrByName(['rooms', 'غرف']);
-    if (attr) {
-      mappings.push({ category_attribute_id: attr.id, text: String(specs.rooms) });
-    }
-  }
-
-  // Map bathrooms
-  if (specs.bathrooms) {
-    const attr = findAttrByName(['bathroom', 'حمام']);
-    if (attr) {
-      mappings.push({ category_attribute_id: attr.id, text: String(specs.bathrooms) });
-    }
-  }
-
-  // Map floors
-  if (specs.floors) {
-    const attr = findAttrByName(['floor', 'طابق', 'طوابق']);
-    if (attr) {
-      mappings.push({ category_attribute_id: attr.id, text: String(specs.floors) });
-    }
-  }
-
-  // Map area
-  if (specs.area) {
-    const attr = findAttrByName(['area', 'مساحة']);
-    if (attr) {
-      mappings.push({ category_attribute_id: attr.id, text: String(specs.area) });
-    }
-  }
-
-  // Map furnishing
-  if (specs.furnishing) {
-    const attr = findAttrByName(['furnish', 'تأثيث', 'مفروش']);
-    if (attr) {
-      mappings.push({ category_attribute_id: attr.id, text: specs.furnishing });
-    }
-  }
-
-  // Map finishing
-  if (specs.finishing) {
-    const attr = findAttrByName(['finish', 'تشطيب']);
-    if (attr) {
-      mappings.push({ category_attribute_id: attr.id, text: specs.finishing });
-    }
-  }
-
-  // Map building age
-  if (specs.buildingAge) {
-    const attr = findAttrByName(['age', 'عمر']);
-    if (attr) {
-      mappings.push({ category_attribute_id: attr.id, text: specs.buildingAge });
-    }
-  }
-
-  // Map nearby places
-  if (specs.nearbyPlaces && specs.nearbyPlaces.length) {
-    const attr = findAttrByName(['nearby', 'قريب', 'أماكن']);
-    if (attr) {
-      mappings.push({ category_attribute_id: attr.id, text: specs.nearbyPlaces.join(',') });
-    }
-  }
-
-  return mappings;
 };
 
 const submitAd = async () => {
@@ -1357,12 +1014,6 @@ const submitAd = async () => {
     }
     if (location.value?.address) {
       formData.append("address", location.value.address);
-    }
-
-    // Add payment system
-    formData.append("pay_system", paySystem.value);
-    if (paySystem.value === 'parts' && installmentYears.value) {
-      formData.append("installment_years", installmentYears.value);
     }
 
     // Add featured data (only for create mode)
@@ -1421,32 +1072,6 @@ const submitAd = async () => {
 
       return [];
     });
-
-    // Add real estate specs mapped to attributes
-    if (isRealEstateCategory.value) {
-      const realEstateAttrs = mapRealEstateSpecsToAttributes();
-      // Merge without duplicates
-      realEstateAttrs.forEach(newAttr => {
-        const existingIdx = attributesPayload.findIndex(
-          a => a.category_attribute_id === newAttr.category_attribute_id
-        );
-        if (existingIdx === -1) {
-          attributesPayload.push(newAttr);
-        }
-      });
-
-      // Also add real estate specs as a separate JSON field for backend storage
-      formData.append("real_estate_specs", JSON.stringify({
-        rooms: realEstateSpecs.value.rooms,
-        bathrooms: realEstateSpecs.value.bathrooms,
-        floors: realEstateSpecs.value.floors,
-        area: realEstateSpecs.value.area,
-        furnishing: realEstateSpecs.value.furnishing,
-        finishing: realEstateSpecs.value.finishing,
-        building_age: realEstateSpecs.value.buildingAge,
-        nearby_places: realEstateSpecs.value.nearbyPlaces
-      }));
-    }
 
     formData.append("attributes", JSON.stringify(attributesPayload));
     formData.append("ad_categories", JSON.stringify([categoryId]));
