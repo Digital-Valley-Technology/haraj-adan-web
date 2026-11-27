@@ -754,6 +754,8 @@
     "chooseFile": "اختر ملف للتحميل",
     "submit": "نشر",
     "submitting": "جاري النشر...",
+    "preparingImages": "جاري تجهيز الصور...",
+    "uploadingImages": "جاري رفع الصور",
     "thankYou": "شكرًا لك!",
     "underReview": "إعلانك قيد المراجعة",
     "home": "الرئيسية",

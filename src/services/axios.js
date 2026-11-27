@@ -147,3 +147,35 @@ axiosInstance.interceptors.response.use(
     });
   }
 );
+
+// ===================
+// Fresh token before large uploads
+// ===================
+
+const tokenExpiresWithin = (token, seconds) => {
+  try {
+    const payload = JSON.parse(
+      atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))
+    );
+    return !payload.exp || payload.exp * 1000 - Date.now() < seconds * 1000;
+  } catch {
+    return true;
+  }
+};
+
+/**
+ * Call before uploading an ad's photos. If the access token is expired (or
+ * about to be), renew it first with a tiny request that goes through the 401
+ * refresh logic above — otherwise the server rejects the upload with 401 after
+ * all the photos were sent, and the whole upload has to be sent again.
+ * Never throws: on failure the upload itself still goes through the normal path.
+ */
+export const ensureFreshAccessToken = async () => {
+  const token = localStorage.getItem("token");
+  if (!token || !tokenExpiresWithin(token, 60)) return;
+  try {
+    await axiosInstance.get("/auth/me");
+  } catch {
+    // ignore — the upload request handles auth errors itself
+  }
+};

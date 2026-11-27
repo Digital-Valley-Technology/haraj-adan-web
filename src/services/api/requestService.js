@@ -35,9 +35,10 @@ export default {
     }
   },
 
-  async create(apiEndpoint, payload) {
+  // `options` is passed to axios (e.g. `onUploadProgress` for file uploads).
+  async create(apiEndpoint, payload, options = {}) {
     try {
-      const response = await Api.post(apiEndpoint, payload);
+      const response = await Api.post(apiEndpoint, payload, options);
       return response?.data;
     } catch (error) {
       if (
@@ -74,9 +75,9 @@ export default {
     }
   },
 
-  async patch(apiEndpoint, payload) {
+  async patch(apiEndpoint, payload, options = {}) {
     try {
-      const response = await Api.patch(`${apiEndpoint}`, payload);
+      const response = await Api.patch(`${apiEndpoint}`, payload, options);
       return response.data;
     } catch (error) {
       if (

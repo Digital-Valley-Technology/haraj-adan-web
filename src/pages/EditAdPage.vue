@@ -424,7 +424,8 @@ import AppLayout from "../Layout/AppLayout.vue";
 import EditPickLocation from "../components/EditPickLocation.vue";
 import { showError, showWarning, showSuccess } from "../utils/notifications";
 import { useAuthStore } from "../store/auth";
-import { MEDIA_URL } from "../services/axios";
+import { MEDIA_URL, ensureFreshAccessToken } from "../services/axios";
+import { compressImages } from "../utils/compressImage";
 
 const authStore = useAuthStore();
 const { locale, t } = useI18n();
@@ -571,12 +572,19 @@ const validateStepOne = () => {
 
 const triggerFileUpload = () => fileInput.value?.click();
 
+// Chained so photos keep their order; submit waits for it.
+let pendingImageWork = Promise.resolve();
+
 const handleNewFiles = (e) => {
   const files = Array.from(e.target.files || []);
-  for (const f of files) {
-    newFiles.value.push(f);
-    newFilesPreviews.value.push(URL.createObjectURL(f));
-  }
+  if (e.target) e.target.value = "";
+  pendingImageWork = pendingImageWork.then(async () => {
+    // Shrink big camera photos before upload (see utils/compressImage.js)
+    for (const f of await compressImages(files)) {
+      newFiles.value.push(f);
+      newFilesPreviews.value.push(URL.createObjectURL(f));
+    }
+  });
 };
 
 const removeNewFile = (index) => {
@@ -598,7 +606,8 @@ const submitUpdate = async () => {
   }
 
   try {
-    console.log(location.value);
+    await pendingImageWork;
+    await ensureFreshAccessToken();
 
     const formData = new FormData();
     formData.append("user_id", String(currentUser.value?.id));
@@ -672,9 +681,7 @@ const submitUpdate = async () => {
     // formData.append('featured', JSON.stringify({ end_date: '2026-01-01', status: true }));
 
     // send PATCH request
-    const res = await requestService.patch(`/ads/${adId}`, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    const res = await requestService.patch(`/ads/${adId}`, formData);
 
     showSuccess(res?.message || t("postAdd.successMessage"));
     step.value = 3;

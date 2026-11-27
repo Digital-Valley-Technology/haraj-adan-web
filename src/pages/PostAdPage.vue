@@ -510,6 +510,11 @@
             />
           </div>
 
+          <p v-if="isPreparingImages" class="mt-3 text-sm text-gray-500 flex items-center gap-2">
+            <i class="pi pi-spinner pi-spin"></i>
+            {{ $t("postAdd.preparingImages") }}
+          </p>
+
           <div
             v-if="uploadedFiles.length"
             class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3"
@@ -533,7 +538,8 @@
           <div class="flex mt-6" :class="{ 'flex-row-reverse': isArabic }">
             <button
               @click="step = 1"
-              class="bg-[#EDEFF2] text-gray-600 py-2 px-6 rounded-md mr-2"
+              :disabled="isSubmitting"
+              class="bg-[#EDEFF2] text-gray-600 py-2 px-6 rounded-md mr-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {{ $t("postAdd.previous") }}
             </button>
@@ -543,7 +549,7 @@
               class="bg-[#FFE800] text-black font-medium py-2 px-6 rounded-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <i v-if="isSubmitting" class="pi pi-spinner pi-spin"></i>
-              {{ isSubmitting ? $t("postAdd.submitting") : (isEditMode ? $t("postAdd.update") : $t("postAdd.submit")) }}
+              {{ submitLabel }}
             </button>
           </div>
         </div>
@@ -579,7 +585,8 @@ import AppLayout from "../Layout/AppLayout.vue";
 import PickLocation from "../components/PickLocation.vue";
 import { showError, showWarning, showSuccess } from "../utils/notifications";
 import { useAuthStore } from "../store/auth";
-import { MEDIA_URL } from "../services/axios";
+import { MEDIA_URL, ensureFreshAccessToken } from "../services/axios";
+import { compressImages } from "../utils/compressImage";
 
 const authStore = useAuthStore();
 const { locale, t } = useI18n();
@@ -605,6 +612,12 @@ const removedImageIds = ref([]);
 
 // Submission loading state
 const isSubmitting = ref(false);
+// Upload progress 0–100 while the photos are being sent (null = not uploading)
+const uploadProgress = ref(null);
+// Photos are shrunk in the background right after they are picked
+const isPreparingImages = ref(false);
+let pendingImageWork = Promise.resolve();
+let preparingBatches = 0;
 
 // Helper to build image URL
 const imageUrl = (filename) => `${MEDIA_URL}/${filename}`;
@@ -945,11 +958,27 @@ const triggerFileUpload = () => fileInput.value?.click();
 
 const handleFiles = (e) => {
   const files = Array.from(e.target.files || []);
-  const newFiles = files.map((f) => ({
-    file: f,
-    preview: URL.createObjectURL(f),
-  }));
-  uploadedFiles.value = [...uploadedFiles.value, ...newFiles];
+  // Allow picking the same file again after removing it
+  if (e.target) e.target.value = "";
+  if (!files.length) return;
+
+  preparingBatches += 1;
+  isPreparingImages.value = true;
+  // Chained so photos keep the order they were picked in.
+  pendingImageWork = pendingImageWork.then(async () => {
+    try {
+      // Shrink big camera photos before upload (see utils/compressImage.js)
+      const compressed = await compressImages(files);
+      const newFiles = compressed.map((f) => ({
+        file: f,
+        preview: URL.createObjectURL(f),
+      }));
+      uploadedFiles.value = [...uploadedFiles.value, ...newFiles];
+    } finally {
+      preparingBatches -= 1;
+      if (preparingBatches === 0) isPreparingImages.value = false;
+    }
+  });
 };
 
 const removeUploadedFile = (index) => {
@@ -993,6 +1022,11 @@ const submitAd = async () => {
   isSubmitting.value = true;
 
   try {
+    // Wait for photos that are still being prepared, and make sure the login
+    // token is valid so the photo upload isn't rejected and sent twice.
+    await pendingImageWork;
+    await ensureFreshAccessToken();
+
     const formData = new FormData();
     formData.append("user_id", currentUser?.value?.id);
     formData.append("title", form.value.title);
@@ -1086,17 +1120,22 @@ const submitAd = async () => {
       formData.append("remove_image_ids", JSON.stringify(removedImageIds.value));
     }
 
+    uploadProgress.value = 0;
+    const uploadOptions = {
+      onUploadProgress: (e) => {
+        if (e.total) {
+          uploadProgress.value = Math.min(100, Math.round((e.loaded / e.total) * 100));
+        }
+      },
+    };
+
     let res;
     if (isEditMode.value) {
       // Use PATCH for edit
-      res = await requestService.patch(`/ads/${adId}`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      res = await requestService.patch(`/ads/${adId}`, formData, uploadOptions);
     } else {
       // Use POST for create
-      res = await requestService.create("/ads", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      res = await requestService.create("/ads", formData, uploadOptions);
     }
 
     showSuccess(res?.message || t("postAdd.successMessage"));
@@ -1106,8 +1145,21 @@ const submitAd = async () => {
     showError(err || t("postAdd.errorMessage"));
   } finally {
     isSubmitting.value = false;
+    uploadProgress.value = null;
   }
 };
+
+// Button label while posting: preparing photos → uploading N% → saving.
+const submitLabel = computed(() => {
+  if (!isSubmitting.value) {
+    return isEditMode.value ? t("postAdd.update") : t("postAdd.submit");
+  }
+  if (uploadProgress.value === null) return t("postAdd.preparingImages");
+  if (uploadProgress.value < 100) {
+    return `${t("postAdd.uploadingImages")} ${uploadProgress.value}%`;
+  }
+  return t("postAdd.submitting");
+});
 </script>
 
 <style>

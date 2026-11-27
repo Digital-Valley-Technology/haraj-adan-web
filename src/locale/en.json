@@ -749,6 +749,8 @@
     "chooseFile": "Choose file to upload",
     "submit": "Post",
     "submitting": "Posting...",
+    "preparingImages": "Preparing photos...",
+    "uploadingImages": "Uploading photos",
     "thankYou": "Thank you!",
     "underReview": "Your ad is under review",
     "home": "Home",

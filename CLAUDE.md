@@ -56,5 +56,11 @@ Needs `.env` with `VITE_MAPBOX_TOKEN` (gitignored; `.env.example` present).
   `VerifyOtp.vue` and `OAuthSuccess.vue`. Add it to any new login path.
 - Uses **hash history** (`createWebHashHistory`), so URLs are `/#/...`; `web-prod` also has a
   history fallback for non-hash routing.
+- **Posting/editing an ad** (`pages/PostAdPage.vue`, `pages/EditAdPage.vue`): picked photos are
+  shrunk with `utils/compressImage.js` (max 1600px, JPEG 0.8; returns the original file if the
+  browser can't decode it, e.g. HEIC). Before uploading, `ensureFreshAccessToken()`
+  (`services/axios.js`) renews an expiring token so a 401 doesn't force the photos to be sent
+  twice. Upload progress comes from axios `onUploadProgress` (`requestService.create/patch`
+  accept an options argument).
 - Deploy is a manual `npm run build` → copy `dist/` into `../web-prod/public` (no CI wired).
 </content>
