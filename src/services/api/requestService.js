@@ -53,7 +53,10 @@ export default {
         err.retryAfter = error.response.data.retryAfter;
         throw err;
       } else {
-        throw new Error("An error occurred while creating the state.");
+        const err = new Error("An error occurred while creating the state.");
+        err.status = error?.response?.status;
+        err.isNetworkError = !error?.response;
+        throw err;
       }
     }
   },
@@ -80,15 +83,13 @@ export default {
       const response = await Api.patch(`${apiEndpoint}`, payload, options);
       return response.data;
     } catch (error) {
-      if (
-        error.response &&
-        error?.response?.data &&
-        error?.response?.data?.message
-      ) {
-        throw new Error(error?.response?.data?.message);
-      } else {
-        throw new Error("An error occurred while updating.");
-      }
+      const err = new Error(
+        error?.response?.data?.message || "An error occurred while updating."
+      );
+      // Let callers tell server errors (5xx) and lost connections apart.
+      err.status = error?.response?.status;
+      err.isNetworkError = !error?.response;
+      throw err;
     }
   },
 

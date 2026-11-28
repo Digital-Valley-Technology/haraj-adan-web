@@ -165,7 +165,7 @@
 
                   <!-- Text -->
                   <input
-                    v-else-if="attr.category_attributes_types?.code === 'text'"
+                    v-else-if="['text', 'input'].includes(attr.category_attributes_types?.code)"
                     v-model="formAttributes[`attr_${attr.id}`]"
                     type="text"
                     class="w-full border border-gray-300 rounded-md p-2 text-sm"
@@ -426,6 +426,7 @@ import { showError, showWarning, showSuccess } from "../utils/notifications";
 import { useAuthStore } from "../store/auth";
 import { MEDIA_URL, ensureFreshAccessToken } from "../services/axios";
 import { compressImages } from "../utils/compressImage";
+import { adSubmitErrorMessage } from "../utils/adSubmitError";
 
 const authStore = useAuthStore();
 const { locale, t } = useI18n();
@@ -645,7 +646,7 @@ const submitUpdate = async () => {
       const key = `attr_${attr.id}`;
       const type = attr.category_attributes_types?.code;
 
-      if (["text", "textarea", "number"].includes(type)) {
+      if (["text", "input", "textarea", "number"].includes(type)) {
         const val = formAttributes[key];
         if (val || val === 0) {
           attributesToSend.push({
@@ -687,7 +688,7 @@ const submitUpdate = async () => {
     step.value = 3;
   } catch (err) {
     console.error("Update failed", err);
-    showError(err?.message || t("postAdd.errorMessage"));
+    showError(adSubmitErrorMessage(err, t));
   }
 };
 </script>

@@ -231,11 +231,11 @@ const loginWithGoogle = () => {
         <p class="text-center text-xs text-gray-500 mt-6">
           {{ $t("register.by_continuing") }}
           <RouterLink to="/terms" class="text-blue-600 hover:underline">
-            {{ $t("footer.terms") }}
+            {{ $t("footer.platform.terms") }}
           </RouterLink>
           {{ $t("generic.and") }}
           <RouterLink to="/policy" class="text-blue-600 hover:underline">
-            {{ $t("footer.privacy") }}
+            {{ $t("footer.platform.privacy") }}
           </RouterLink>
         </p>
       </div>

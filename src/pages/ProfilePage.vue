@@ -998,9 +998,9 @@ onBeforeUnmount(() => {
               {{ currentLocale == "ar" ? "عام" : "general" }}
             </h3>
 
-            <!-- Pollicy -->
+            <!-- Policy: opens the real Privacy Policy / Terms page -->
             <button
-              @click="activeTab = 'privacy and policy'"
+              @click="router.push({ name: 'policy' })"
               :class="[
                 'flex justify-between items-center px-2 py-2  hover:text-[#146AAB] cursor-pointer group border-1 border-solid border-[#EEEEEEEE] rounded-lg',
                 activeTab === 'privacy and policy'
@@ -1497,10 +1497,6 @@ onBeforeUnmount(() => {
               </template>
             </div>
           </div>
-        </div>
-        <!-- Pollicy -->
-        <div v-if="activeTab === 'privacy and policy'" class="flex-1 h-fit">
-          <div class="bg-white p-90 rounded-lg"></div>
         </div>
         <!-- other pages -->
         <!-- <div v-if="activeTab === 'other pages'" class="flex-1 h-fit">

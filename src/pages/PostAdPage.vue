@@ -228,7 +228,7 @@
 
                 <!-- Text -->
                 <input
-                  v-else-if="attr.category_attributes_types?.code === 'text'"
+                  v-else-if="['text', 'input'].includes(attr.category_attributes_types?.code)"
                   v-model="form[`attr_${attr.id}`]"
                   type="text"
                   class="w-full border border-gray-300 rounded-md p-2 text-sm"
@@ -587,6 +587,7 @@ import { showError, showWarning, showSuccess } from "../utils/notifications";
 import { useAuthStore } from "../store/auth";
 import { MEDIA_URL, ensureFreshAccessToken } from "../services/axios";
 import { compressImages } from "../utils/compressImage";
+import { adSubmitErrorMessage } from "../utils/adSubmitError";
 
 const authStore = useAuthStore();
 const { locale, t } = useI18n();
@@ -874,8 +875,12 @@ const loadAdForEdit = async () => {
       const type = attrDef.category_attributes_types?.code;
 
       if (type === 'checkbox') {
+        // Create stores one row per checked value — merge them all.
         const values = (attr.ad_attribute_options || []).map(opt => opt.category_attribute_value_id);
-        form.value[`attr_${attrId}`] = values;
+        const previous = form.value[`attr_${attrId}`];
+        form.value[`attr_${attrId}`] = [
+          ...new Set([...(Array.isArray(previous) ? previous : []), ...values]),
+        ];
       } else if (['select', 'radio'].includes(type)) {
         const firstOption = attr.ad_attribute_options?.[0];
         form.value[`attr_${attrId}`] = firstOption?.category_attribute_value_id || null;
@@ -1091,7 +1096,7 @@ const submitAd = async () => {
         ];
       }
 
-      if (["text", "textarea", "number"].includes(type)) {
+      if (["text", "input", "textarea", "number"].includes(type)) {
         // Skip if no value or empty string
         if (val === null || val === undefined || val === '') return [];
         const strVal = String(val).trim();
@@ -1142,7 +1147,7 @@ const submitAd = async () => {
     step.value = 3;
   } catch (err) {
     console.error("Ad submission failed:", err);
-    showError(err || t("postAdd.errorMessage"));
+    showError(adSubmitErrorMessage(err, t));
   } finally {
     isSubmitting.value = false;
     uploadProgress.value = null;
