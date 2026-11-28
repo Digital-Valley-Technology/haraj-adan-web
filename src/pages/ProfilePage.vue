@@ -27,6 +27,7 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import localizedFormat from "dayjs/plugin/localizedFormat";
 import "dayjs/locale/ar";
 import "dayjs/locale/en";
+import LegalContent from "../components/LegalContent.vue";
 
 dayjs.extend(relativeTime);
 dayjs.extend(localizedFormat);
@@ -998,9 +999,9 @@ onBeforeUnmount(() => {
               {{ currentLocale == "ar" ? "عام" : "general" }}
             </h3>
 
-            <!-- Policy: opens the real Privacy Policy / Terms page -->
+            <!-- Policy -->
             <button
-              @click="router.push({ name: 'policy' })"
+              @click="activeTab = 'privacy and policy'"
               :class="[
                 'flex justify-between items-center px-2 py-2  hover:text-[#146AAB] cursor-pointer group border-1 border-solid border-[#EEEEEEEE] rounded-lg',
                 activeTab === 'privacy and policy'
@@ -1497,6 +1498,10 @@ onBeforeUnmount(() => {
               </template>
             </div>
           </div>
+        </div>
+        <!-- Policy: same content as the /policy page, inside the profile -->
+        <div v-if="activeTab === 'privacy and policy'" class="flex-1 h-fit">
+          <LegalContent embedded />
         </div>
         <!-- other pages -->
         <!-- <div v-if="activeTab === 'other pages'" class="flex-1 h-fit">
